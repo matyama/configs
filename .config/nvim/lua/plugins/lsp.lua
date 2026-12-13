@@ -140,8 +140,10 @@ return {
         vim.lsp.enable("just")
       end
 
-      -- TOML LSP (https://taplo.tamasfe.dev)
-      vim.lsp.enable("taplo")
+      -- TOML LSP (https://tombi-toml.github.io/tombi)
+      if vim.fn.executable("tombi") == 1 then
+        vim.lsp.enable("tombi")
+      end
 
       -- YAML LSP (https://github.com/redhat-developer/yaml-language-server)
       vim.lsp.enable("yamlls")

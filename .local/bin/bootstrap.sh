@@ -149,6 +149,7 @@ echo ">>> Installing packages..."
 #  - sysstat: System performance tools for Linux
 #    (https://github.com/sysstat/sysstat)
 #  - tealdeer: A very fast implementation of tldr in Rust
+#  - tombi: TOML linter, formatter, and LSP
 #  - traceroute: Tracks the route taken by packets over an IP network
 #  - ttf-meslo-nerd: Patched font Meslo LG from nerd fonts library
 #  - uv: Python package installer & resolver
@@ -231,6 +232,7 @@ sudo pacman -S --needed \
   sysstat \
   tealdeer \
   tmux \
+  tombi \
   traceroute \
   tree \
   ttf-meslo-nerd \
@@ -352,13 +354,11 @@ echo ">>> Installing Rust tools..."
 #    (https://github.com/lzanini/mdbook-katex)
 #  - proximity-sort: Simple command-line utility for sorting inputs by
 #    proximity to a path argument (https://github.com/jonhoo/proximity-sort)
-#  - taplo: TOML linter, formatter, and LSP
 #  - tokio-console: A debugger for async Rust
 # cargo install --locked --git https://github.com/matyama/bitcli
 #cargo install --locked cross --git https://github.com/cross-rs/cross
 cargo install --locked mdbook-katex
 cargo install --locked proximity-sort
-cargo install --features lsp --locked taplo-cli
 
 cargo install --locked tokio-console
 tokio-console gen-completion fish \
