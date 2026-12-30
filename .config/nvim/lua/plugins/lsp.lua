@@ -191,6 +191,55 @@ return {
             return
           end
 
+          -- Haskell: apply hlint hints (needs HLS built with the hlint plugin)
+          if client.name == "hls" and vim.bo[ev.buf].filetype == "haskell" then
+            -- Apply all hlint hints in the buffer
+            --  - requests actions for the whole buffer, so it works from any cursor
+            --    position (HLS ignores hints outside of the requested range)
+            --  - HLS offers "Apply all hints" only if there's more than one
+            local function hlint_apply_all()
+              local hints = {}
+              for _, d in ipairs(vim.diagnostic.get(ev.buf)) do
+                local lsp = d.user_data and d.user_data.lsp
+                if lsp and lsp.source == "hlint" and vim.startswith(tostring(lsp.code), "refact:") then
+                  table.insert(hints, lsp)
+                end
+              end
+
+              if #hints == 0 then
+                vim.notify("hlint: nothing to apply")
+                return
+              end
+
+              local last = vim.api.nvim_buf_line_count(ev.buf)
+              local last_line = vim.api.nvim_buf_get_lines(ev.buf, last - 1, last, false)[1]
+
+              local title = #hints > 1 and "Apply all hints" or "Apply hint"
+              buf.code_action({
+                apply = true,
+                context = { diagnostics = hints },
+                range = { start = { 1, 0 }, ["end"] = { last, #last_line } },
+                filter = function(action)
+                  return vim.startswith(action.title, title)
+                end,
+              })
+            end
+
+            map("n", "<leader>to", function()
+              buf.code_action({
+                apply = true,
+                filter = function(action)
+                  return vim.startswith(action.title, "Apply hint")
+                end,
+              })
+            end, { buf = ev.buf, desc = "apply hlint hint under the cursor" })
+
+            map("n", "<leader>ta", hlint_apply_all, {
+              buf = ev.buf,
+              desc = "apply all hlint hints in the buffer",
+            })
+          end
+
           -- Disable semantics tokens (treesitter)
           -- https://www.reddit.com/r/neovim/comments/143efmd/is_it_possible_to_disable_treesitter_completely
           client.server_capabilities.semanticTokensProvider = nil

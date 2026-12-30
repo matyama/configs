@@ -638,14 +638,26 @@ python-lsp-server: uv
 # Installed tools:
 #  - fourmolu: Haskell source code formatter
 #  - hlint: Haskell source code suggestions
-#  - TODO apply-refact: Refactor Haskell source files
+#  - ghc: pinned to the newest version for which HLS includes its hlint plugin
+#    (it bundles apply-refact to apply hints; not available for 9.10 and 9.14)
+#    https://haskell-language-server.readthedocs.io/en/latest/support/plugin-support.html
 # Additional notes:
 #  - ghcup also installs the Haskell Language Server and Stack
 .PHONY: haskell
 haskell: ghc cabal hls stack fourmolu hlint
 
-.PHONY: ghc cabal hls stack fourmolu hlint
-ghc cabal hls stack fourmolu hlint: ghcup
+.PHONY: ghc
+ghc: GHC_VERSION := 9.12.4
+ghc: ghcup
+	ghcup install $@ --set $(GHC_VERSION)
+
+# note: without --set only versioned binaries (e.g., hlint-x.y) end up on the PATH
+.PHONY: fourmolu hlint
+fourmolu hlint: ghcup
+	ghcup install $@ --set latest
+
+.PHONY: cabal hls stack
+cabal hls stack: ghcup
 	ghcup install $@ latest
 
 .PHONY: ghcup

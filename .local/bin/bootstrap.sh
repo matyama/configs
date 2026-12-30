@@ -376,10 +376,21 @@ ghcup config add-release-channel 3rdparty
 # Installed tools:
 #  - fourmolu: Haskell source code formatter
 #  - hlint: Haskell source code suggestions
-#  - TODO apply-refact: Refactor Haskell source files
-for tool in ghc cabal hls stack fourmolu hlint; do
+#  - ghc: pinned to the newest version for which HLS includes its hlint plugin
+#    (it bundles apply-refact to apply hints; not available for 9.10 and 9.14)
+#    https://haskell-language-server.readthedocs.io/en/latest/support/plugin-support.html
+echo ">>> Installing ghc..."
+ghcup install ghc --set 9.12.4
+
+for tool in cabal hls stack; do
   echo ">>> Installing latest ${tool}..."
   ghcup install "${tool}" latest
+done
+
+# note: without --set only versioned binaries (e.g., hlint-x.y) end up on the PATH
+for tool in fourmolu hlint; do
+  echo ">>> Installing latest ${tool}..."
+  ghcup install "${tool}" --set latest
 done
 
 echo ">>> Installing custom apps..."

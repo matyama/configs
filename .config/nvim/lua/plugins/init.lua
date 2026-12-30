@@ -58,14 +58,6 @@ return {
   -- Better syntax support
   "sheerun/vim-polyglot",
 
-  -- TODO: condition on hlint being installed
-  -- Bindings for Haskell hlint code refactoring
-  -- https://github.com/mpickering/hlint-refactor-vim
-  {
-    "mpickering/hlint-refactor-vim",
-    ft = { "haskell" },
-  },
-
   {
     "plasticboy/vim-markdown",
     ft = { "markdown" },
