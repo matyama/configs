@@ -95,6 +95,7 @@ echo ">>> Installing packages..."
 #  - caligula: A user-friendly, lightweight TUI for disk imaging
 #  - cava: Console-based Audio Visualizer with support for multiple backends
 #  - cmake: software build system for C/C++
+#  - dockerfile-language-server: language server for Dockerfiles
 #  - dust: A more intuitive version of du in rust
 #  - eza: A modern, maintained replacement for 'ls'
 #  - fastfetch: A command-line system information tool
@@ -160,6 +161,7 @@ echo ">>> Installing packages..."
 #  - wl-clipboard: Command-line copy/paste utilities for Wayland
 #  - whois: Intelligent WHOIS client
 #  - xh: Friendly and fast tool for sending HTTP requests
+#  - yaml-language-server: language server for YAML
 #  - yamlfmt: An extensible command line tool or library to format yaml files
 #  - zoxide: A smarter cd command
 sudo pacman -S --needed \
@@ -179,6 +181,7 @@ sudo pacman -S --needed \
   cmake \
   docker \
   docker-compose \
+  dockerfile-language-server \
   dust \
   eza \
   fastfetch \
@@ -242,6 +245,7 @@ sudo pacman -S --needed \
   wl-clipboard \
   whois \
   xh \
+  yaml-language-server \
   yamlfmt \
   zoxide
 

@@ -44,7 +44,9 @@ return {
         },
       }
 
-      vim.lsp.enable("rust_analyzer")
+      if vim.fn.executable("rust-analyzer") == 1 then
+        vim.lsp.enable("rust_analyzer")
+      end
 
       -- Haskell: https://haskell-language-server.readthedocs.io/en/latest/configuration.html
       -- fourmolu: https://github.com/fourmolu/fourmolu
@@ -57,7 +59,9 @@ return {
         },
       }
 
-      vim.lsp.enable("hls")
+      if vim.fn.executable("haskell-language-server-wrapper") == 1 then
+        vim.lsp.enable("hls")
+      end
 
       -- Setup pylsp
       -- https://github.com/python-lsp/python-lsp-server/blob/develop/CONFIGURATION.md
@@ -79,7 +83,9 @@ return {
         },
       }
 
-      vim.lsp.enable("pylsp")
+      if vim.fn.executable("pylsp") == 1 then
+        vim.lsp.enable("pylsp")
+      end
 
       -- Lua LSP (https://luals.github.io)
       vim.lsp.config.lua_ls = {
@@ -122,7 +128,9 @@ return {
         },
       }
 
-      vim.lsp.enable("lua_ls")
+      if vim.fn.executable("lua-language-server") == 1 then
+        vim.lsp.enable("lua_ls")
+      end
 
       -- Go LSP (https://go.dev/gopls)
       if vim.fn.executable("gopls") == 1 then
@@ -135,7 +143,7 @@ return {
       end
 
       -- just LSP (https://github.com/terror/just-lsp)
-      if vim.fn.executable("just") == 1 then
+      if vim.fn.executable("just-lsp") == 1 then
         vim.lsp.enable("just")
       end
 
@@ -145,13 +153,19 @@ return {
       end
 
       -- YAML LSP (https://github.com/redhat-developer/yaml-language-server)
-      vim.lsp.enable("yamlls")
+      if vim.fn.executable("yaml-language-server") == 1 then
+        vim.lsp.enable("yamlls")
+      end
 
       -- TypeScript LSP (https://github.com/typescript-language-server/typescript-language-server)
-      vim.lsp.enable("ts_ls")
+      if vim.fn.executable("typescript-language-server") == 1 then
+        vim.lsp.enable("ts_ls")
+      end
 
       -- Docker LSP (https://github.com/rcjsuen/dockerfile-language-server)
-      vim.lsp.enable("dockerls")
+      if vim.fn.executable("docker-langserver") == 1 then
+        vim.lsp.enable("dockerls")
+      end
 
       -- Use LspAttach autocommand to only map the following keys
       -- after the language server attaches to the current buffer
