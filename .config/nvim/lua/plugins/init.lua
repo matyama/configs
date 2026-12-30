@@ -65,8 +65,4 @@ return {
       g.vim_markdown_auto_insert_bullets = 0
     end,
   },
-
-  -- TODO: Debugging
-  -- Debug Adapter Protocol client implementation
-  -- https://github.com/mfussenegger/nvim-dap
 }

@@ -46,7 +46,6 @@ return {
 
       vim.lsp.enable("rust_analyzer")
 
-      -- TODO: consider haskell-tools.nvim instead of lspconfig
       -- Haskell: https://haskell-language-server.readthedocs.io/en/latest/configuration.html
       -- fourmolu: https://github.com/fourmolu/fourmolu
       vim.lsp.config.hls = {
@@ -275,23 +274,24 @@ return {
     end,
   },
 
-  -- FIXME: lsp_signatur handler RPC[Error] code_name = ContentModified
-  -- message = "waiting for cargo metadata or cargo check"
-  -- https://github.com/ray-x/lsp_signature.nvim/issues/168
-  -- NOTE: seems to manifest only in projects with a lot of dependencies
-  --
   -- LSP-based inline function signatures
   {
     "ray-x/lsp_signature.nvim",
     event = "VeryLazy",
     opts = {},
-    config = function(_, opts)
+    config = function(_, _)
       -- Get signatures (and _only_ signatures) when in argument lists
       require("lsp_signature").setup({
         doc_lines = 0,
         handler_opts = {
           border = "none",
         },
+        -- Per LSP, don't show ContentModified errors (e.g. rust-analyzer still loading)
+        --  - the default only matches a client named "rust-analyzer", not "rust_analyzer"
+        --  - https://github.com/ray-x/lsp_signature.nvim/issues/168
+        ignore_error = function(err)
+          return err.code == vim.lsp.protocol.ErrorCodes.ContentModified
+        end,
       })
     end,
   },
@@ -317,7 +317,6 @@ return {
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
-      -- TODO: check out https://github.com/saadparwaiz1/cmp_luasnip
       -- NOTE: `*-vsip` inluded only because nvim-cmp requires snippets
       "hrsh7th/cmp-vsnip",
       "hrsh7th/vim-vsnip",
