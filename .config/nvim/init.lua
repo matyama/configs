@@ -4,6 +4,7 @@ vim.keymap.set("n", "<Space>", "<Nop>", { silent = true })
 
 require("options")
 require("mappings")
+require("ripgrep")
 
 -------------------------------------------------------------------------------
 -- Configuring diagnostics

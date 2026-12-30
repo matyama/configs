@@ -43,18 +43,6 @@ return {
     end,
   },
 
-  -- TODO: unmaintained, so remove or replace
-  -- Use RipGrep in Vim via <leader>s
-  {
-    "jremmen/vim-ripgrep",
-    config = function()
-      vim.keymap.set("", "<leader>s", ":Rg<space>", {
-        remap = false,
-        desc = "RipGrep search",
-      })
-    end,
-  },
-
   -- Better syntax support
   "sheerun/vim-polyglot",
 
