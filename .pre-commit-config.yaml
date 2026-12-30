@@ -15,21 +15,21 @@ repos:
       - id: trailing-whitespace
 
   - repo: https://github.com/koalaman/shellcheck-precommit
-    # v0.11.0
-    rev: 99470f5e12208ff0fb17ab81c3c494f7620a1d8d
+    # v0.12.0
+    rev: fa7775332effdcc0cc63c567b64307237ac8f875
     hooks:
       - id: shellcheck
         args: ["--norc", "--severity=warning"]
 
   - repo: https://github.com/JohnnyMorganz/StyLua
-    # v2.3.1
-    rev: 9c323db146963b04b919c83276d43ca7817da5e2
+    # v2.7.0
+    rev: 5b8e3eb3b415b312bab9d185a05b7deffc859c9f
     hooks:
       - id: stylua-system
 
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
-    # 3.6.0
-    rev: 11ea70506fd878d26129b2b87746fd1a1f6b561b
+    # 3.11.1
+    rev: e8b4e28241a9ae8296ba6e4a491b5da4eda73283
     hooks:
       - id: editorconfig-checker
         alias: ec
@@ -42,8 +42,8 @@ repos:
         stages: [manual]
 
   - repo: https://github.com/adrienverge/yamllint
-    # v1.37.1
-    rev: 79a6b2b1392eaf49cdd32ac4f14be1a809bbd8f7
+    # v1.38.0
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530
     hooks:
       - id: yamllint
         args: ["--strict"]
