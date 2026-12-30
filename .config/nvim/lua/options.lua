@@ -156,23 +156,5 @@ o.showcmd = true
 o.spell = true
 o.spelllang = "en_us"
 
--- TODO: re-visit this when upgrading to v0.10
--- Color setup (inspired by https://github.com/jonhoo/configs)
-
-opt.guicursor = {
-  "n-v-c:block-Cursor/lCursor-blinkon0",
-  "i-ci:ver25-Cursor/lCursor",
-  "r-cr:hor20-Cursor/lCursor",
-}
-
+-- Show effects of a command (e.g. `:s`) incrementally in the buffer
 o.inccommand = "nosplit"
-
-if not vim.fn.has("gui_running") then
-  o.t_Co = 256
-end
-
--- TODO: deprecate with v0.10 (checked for support and enabled by default)
-if vim.env.TERM:match("-256color") and vim.env.TERM ~= "screen-256color" then
-  -- screen does not (yet) support truecolor
-  o.termguicolors = true
-end
