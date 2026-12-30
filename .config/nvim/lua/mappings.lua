@@ -138,19 +138,15 @@ map("n", "<leader>d", vim.diagnostic.open_float, {
   desc = "Open diagnostic in a floating window",
 })
 
--- FIXME
---map("n", "[d", function()
---  vim.diagnostic.jump({ count = -1 })
---end, { desc = "Jump to previous diagnostic" })
---
---map("n", "]d", function()
---  vim.diagnostic.jump({ count = 1 })
---end, { desc = "Jump to next diagnostic" })
+-- note: `vim.v.count1` is the count typed before the mapping (1 if none), so
+--  e.g. `3]d` jumps to the third next diagnostic; negative counts go backwards
+map("n", "[d", function()
+  vim.diagnostic.jump({ count = -vim.v.count1 })
+end, { desc = "Jump to previous diagnostic" })
 
-map("n", "[d", vim.diagnostic.goto_prev, {
-  desc = "Jump to previous diagnostic",
-})
-map("n", "]d", vim.diagnostic.goto_next, { desc = "Jump to next diagnostic" })
+map("n", "]d", function()
+  vim.diagnostic.jump({ count = vim.v.count1 })
+end, { desc = "Jump to next diagnostic" })
 
 map("n", "<leader>q", vim.diagnostic.setloclist, {
   desc = "Open a diagnostic location list",
