@@ -165,7 +165,7 @@ return {
           -- Buffer local mappings
           local buf = vim.lsp.buf
           local map = vim.keymap.set
-          local opts = { buffer = ev.buf }
+          local opts = { buf = ev.buf }
 
           map("n", "gD", buf.declaration, opts)
           map("n", "gd", buf.definition, opts)

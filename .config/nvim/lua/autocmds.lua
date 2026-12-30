@@ -8,7 +8,7 @@ local api = vim.api
 -- Highlight yanked text
 api.nvim_create_autocmd("TextYankPost", {
   pattern = "*",
-  command = "silent! lua vim.highlight.on_yank({ timeout = 500 })",
+  command = "silent! lua vim.hl.hl_op({ timeout = 500 })",
 })
 
 -- Leave paste mode when leaving insert mode

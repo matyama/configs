@@ -33,13 +33,13 @@ return {
     end
 
     -- https://github.com/itchyny/lightline.vim/issues/657
-    vim.api.nvim_exec(
+    vim.api.nvim_exec2(
       [[
         function! g:LightlineFilename()
             return v:lua.LightlineFilenameInLua()
         endfunction
       ]],
-      true
+      {}
     )
   end,
 }
