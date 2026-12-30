@@ -207,8 +207,7 @@ return {
   -- Crates LSP: https://github.com/Saecki/crates.nvim
   {
     "saecki/crates.nvim",
-    -- FIXME: tag = "stable",
-    tag = "v0.7.1",
+    tag = "stable",
     event = { "BufRead Cargo.toml" },
     config = function()
       require("crates").setup({
@@ -216,16 +215,11 @@ return {
           autofocus = true,
           hide_on_select = true,
         },
-        completion = {
-          cmp = {
-            enabled = true,
-          },
-        },
         lsp = {
           enabled = true,
           actions = true,
-          -- use cmp for completions
-          completion = false,
+          -- served to nvim-cmp via the nvim_lsp source
+          completion = true,
           hover = true,
         },
       })
@@ -305,7 +299,15 @@ return {
 
         sources = cmp.config.sources({
           -- stop prioritization of snippets from LSP
-          { name = "nvim_lsp" },
+          {
+            name = "nvim_lsp",
+            -- crates.nvim completes Cargo.toml, drop duplicates from tombi
+            entry_filter = function(entry, ctx)
+              local client = entry.source.source.client
+              local file = vim.fs.basename(vim.api.nvim_buf_get_name(ctx.bufnr))
+              return not (client and client.name == "tombi" and file == "Cargo.toml")
+            end,
+          },
         }, {
           { name = "path" },
           { name = "buffer" },
@@ -326,17 +328,6 @@ return {
       -- Insert `(` after select function or method item
       local autopairs = require("nvim-autopairs.completion.cmp")
       cmp.event:on("confirm_done", autopairs.on_confirm_done())
-
-      local api = vim.api
-
-      -- Lazily enable auto-completion via crates.nvim in Cargo.toml
-      api.nvim_create_autocmd("BufRead", {
-        group = api.nvim_create_augroup("CmpSourceCargo", { clear = true }),
-        pattern = "Cargo.toml",
-        callback = function()
-          cmp.setup.buffer({ sources = { { name = "crates" } } })
-        end,
-      })
     end,
   },
 
