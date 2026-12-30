@@ -1,7 +1,7 @@
 # Global settings
 #shell = "bash -c '{}'"
 #shell = "fish -c {}"
-defualt-scheme = "base16-gruvbox-dark-hard"
+default-scheme = "base16-gruvbox-dark-hard"
 
 # https://github.com/tinted-theming/tinted-fzf/issues/27
 #hooks = ["~/.local/share/tinted-theming/tinty/repos/tinted-fzf/ansi/ansi.sh"]
