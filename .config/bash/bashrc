@@ -10,17 +10,12 @@ export USER_BASHRC_RUN=yes
 
 # Be nice to sysadmins
 if [ -f /etc/bashrc ]; then
+  # shellcheck source=/dev/null
   source /etc/bashrc
 elif [ -f /etc/bash.bashrc ]; then
+  # shellcheck source=/dev/null
   source /etc/bash.bashrc
 fi
-
-# Configure prompt
-PS1='[\u@\h \W]\$ '
-
-# TODO: adapt from zsh
-#PS1="%F{#d65d0e}[%n@%m]%f %F{#458588}%5~%f %F{#3c3836}|%f "
-#PS4=$'%D{%M%S%.} %N:%i> '
 
 # History management
 HISTCONTROL=ignoreboth
@@ -29,24 +24,138 @@ HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/bash/history"
 HISTFILESIZE=10000
 HISTIGNORE="clear:bg:fg:cd:cd -:cd ..:cd ~:exit:date:w:* --help:h:ls:la:l:ll:eza"
 
+# Append to the history file, don't overwrite it
+shopt -s histappend
+
 # Python
 export PYTHON_HISTORY=${XDG_STATE_HOME:-$HOME/.local/state}/python_history
 export PYTHONPYCACHEPREFIX=${XDG_CACHE_HOME:-$HOME/.cache}/python
 export PYTHONUSERBASE=${XDG_DATA_HOME:-$HOME/.local/share}/python
 
-# Append to the history file, don't overwrite it
-shopt -s histappend
+# Colored man output
+# See: https://linuxtidbits.wordpress.com/2009/03/23/less-colors-for-man-pages/
+export LESS_TERMCAP_mb=$'\e[01;31m'       # begin blinking
+export LESS_TERMCAP_md=$'\e[01;38;5;74m'  # begin bold
+export LESS_TERMCAP_me=$'\e[0m'           # end mode
+export LESS_TERMCAP_se=$'\e[0m'           # end standout-mode
+export LESS_TERMCAP_so=$'\e[38;5;246m'    # begin standout-mode - info box
+export LESS_TERMCAP_ue=$'\e[0m'           # end underline
+export LESS_TERMCAP_us=$'\e[04;38;5;146m' # begin underline
 
-if [[ $(command -v wget) ]]; then
+# Make less better
+# X = leave content on-screen
+# F = quit automatically if less than one screenfull
+# R = raw terminal characters (fixes git diff)
+#     see http://jugglingbits.wordpress.com/2010/03/24/a-better-less-playing-nice-with-git/
+export LESS="-F -X -R"
+
+# fzf
+#  - https://github.com/junegunn/fzf#layout
+#  - https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/fzf#settings
+if [ -x "$(command -v fzf)" ]; then
+  export FZF_BASE="${FZF_BASE:-$XDG_DATA_HOME/fzf}"
+  export FZF_DEFAULT_COMMAND="fd --type file --follow --hidden"
+  export FZF_CTRL_T_COMMAND="fd --type file --follow --hidden"
+  export FZF_DEFAULT_OPTS="--height 25% --layout=reverse --border"
+
+  alias ef='$EDITOR $(fzf --preview="bat --style=numbers --color=always {}")'
+
+  # Set up fzf key bindings and fuzzy completion
+  eval "$(fzf --bash)"
+fi
+
+# NOTE: required for tinted-fzf
+#  - https://github.com/tinted-theming/tinty/blob/main/USAGE.md
+#
+# Tinty isn't able to apply environment variables to your shell due to
+# the way shell sub-processes work. This is a work around by running
+# Tinty through a function and then executing the shell scripts.
+tinty_source_shell_theme() {
+  local newer_file script subcommand
+  newer_file=$(mktemp)
+  command tinty "$@"
+  subcommand="$1"
+
+  if [ "$subcommand" = "apply" ] || [ "$subcommand" = "init" ]; then
+    while read -r script; do
+      # shellcheck disable=SC1090
+      . "$script"
+    done < <(
+      find "${XDG_DATA_HOME:-$HOME/.local/share}/tinted-theming/tinty" \
+        -maxdepth 1 \
+        \( -type f -o -type l \) \
+        -name "*.sh" \
+        -newer "$newer_file"
+    )
+  fi
+
+  rm -f "$newer_file"
+}
+
+if [ -x "$(command -v 'tinty')" ]; then
+  # Tinted Shell (https://github.com/tinted-theming/tinted-shell)
+  export TINTED_SHELL_ENABLE_VARS=1
+  export TINTED_SHELL_ENABLE_BASE16_VARS=1
+
+  # Tinted tmux (https://github.com/tinted-theming/tinted-tmux)
+  #export TINTED_TMUX_OPTION_ACTIVE=1
+  export TINTED_TMUX_OPTION_STATUSBAR=0
+
+  tinty_source_shell_theme init >/dev/null
+
+  alias tinty=tinty_source_shell_theme
+
+  # TODO: generate completions
+  # tinty generate-completion bash > "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion"
+fi
+
+# Bat customization (https://github.com/sharkdp/bat#customization)
+#  - Do not add `BAT_THEME` to `.bash_profile` or bat config file as it might
+#    be altered by the Base16 hook above.
+#  - Use `base16-256` for bat which, according to the docs, "is designed for
+#    `base16-shell`"
+#  - Use fully stylized bat by default
+if [ -x "$(command -v bat)" ]; then
+  export BAT_THEME=base16-256
+  export BAT_STYLE=full
+
+  export LESSCOLORIZER=bat
+
+  alias b='bat'
+  alias bp='bat --plain'
+fi
+
+if [ -x "$(command -v wget)" ]; then
   export WGETRC="${XDG_CONFIG_HOME:-$HOME/.config}/wget/wgetrc"
 fi
 
 # Source alias definitions
 if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bash_aliases" ]; then
+  # shellcheck source=/dev/null
   . "${XDG_CONFIG_HOME:-$HOME/.config}/bash/bash_aliases"
 fi
 
 # Source Cargo environment if present
 if [ -s "${CARGO_HOME:-$HOME/.local/share/cargo}/env" ]; then
+  # shellcheck source=/dev/null
   . "${CARGO_HOME:-$HOME/.local/share/cargo}/env"
+fi
+
+# Configure prompt
+if [ -x "$(command -v starship)" ]; then
+  # starship uses ~/.config/starship.toml by default
+  export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship/starship.toml"
+
+  eval "$(starship init bash)"
+else
+  PS1='[\u@\h \W]\$ '
+
+  # TODO: adapt from zsh
+  #PS1="%F{#d65d0e}[%n@%m]%f %F{#458588}%5~%f %F{#3c3836}|%f "
+  #PS4=$'%D{%M%S%.} %N:%i> '
+fi
+
+# https://direnv.net/docs/hook.html#bash
+if [ -x "$(command -v direnv)" ]; then
+  eval "$(direnv hook bash)"
 fi

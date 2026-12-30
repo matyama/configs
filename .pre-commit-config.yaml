@@ -20,6 +20,11 @@ repos:
     hooks:
       - id: shellcheck
         args: ["--norc", "--severity=warning"]
+      - id: shellcheck
+        name: ShellCheck (sourced bash configs)
+        args: ["--norc", "--severity=warning"]
+        files: ^\.config/bash/
+        types: [text]
 
   - repo: https://github.com/JohnnyMorganz/StyLua
     # v2.7.0

@@ -27,7 +27,10 @@ abbr -a e nvim
 abbr -a m make
 abbr -a o xdg-open
 abbr -a g git
+
+# Tmux
 abbr -a ts 'tmux new-session -s'
+abbr -a tb 'env SHELL=$(which bash) tmux -L bash-tmux-socket new-session -s'
 
 # Copy/Paste
 abbr -a y 'wl-copy'
@@ -118,11 +121,6 @@ setenv LESS_TERMCAP_us \e'[04;38;5;146m' # begin underline
 # R = raw terminal characters (fixes git diff)
 #     see http://jugglingbits.wordpress.com/2010/03/24/a-better-less-playing-nice-with-git/
 setenv LESS "-F -X -R"
-
-# TODO(remove): XDG should be fully supported when version 600 lands
-# Set configuration files for less
-#setenv LESSKEY=${XDG_CONFIG_HOME}/less/lesskey
-#setenv LESSHISTFILE=${XDG_STATE_HOME}/less/lesshst
 
 # TODO: experiment with vi/hybrid-style keybindings
 #  - https://fishshell.com/docs/current/interactive.html#command-line-editor

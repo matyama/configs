@@ -60,7 +60,7 @@ echo ">>> Installing packages..."
 #  - sysstat
 #
 # TODO: separate all GUI/non-GUI packages
-# TODO: install fish shell
+# TODO: install fish shell and set it as login shell (`chsh -s /bin/fish`)
 # TODO: make -C ... bash
 # TODO: binfmt (pacman -Ss binfmt), bitwarden-cli (pacman -Ss bitwarden),
 #       nvm (pacman -Ss nvm)

@@ -15,6 +15,7 @@ $fill\
 $status\
 $cmd_duration\
 $jobs\
+$shell\
 $direnv\
 $docker_context\
 $kubernetes\
@@ -93,6 +94,15 @@ style = "yellow"
 format = "[ $duration]($style) "
 
 # Environments
+
+# show an indicator for shells other than the current login shell
+[shell]
+bash_indicator = ""
+fish_indicator = ""
+zsh_indicator = ""
+powershell_indicator = ""
+style = "cyan bold"
+disabled = false
 
 [direnv]
 style = "dimmed blue"

@@ -2,10 +2,43 @@
 # Bash aliases sourced by ~/.config/bash/bashrc
 
 # some more ls aliases
-alias ls='ls --color=auto'
-alias ll='ls -alF'
-alias la='ls -A'
-alias l='ls -CF'
+
+# eza (https://eza.rocks)
+if [ -x "$(command -v eza)" ]; then
+  alias ls='eza'
+  alias la='eza -lAh'
+  alias l="eza -lahg --git"
+  alias ll="eza -lahg --git --git-ignore --tree --level=3"
+  alias lt="eza -lahg --git --tree"
+else
+  alias ls='ls --color=auto'
+  alias ll='ls -alF'
+  alias la='ls -A'
+  alias l='ls -CF'
+fi
 
 # grep colors
 alias grep='grep --color=auto'
+
+# XDG
+alias o='xdg-open'
+
+# Copy/Paste
+if [ -x "$(command -v wl-copy)" ]; then
+  alias y='wl-copy'
+  alias c='wl-copy'
+  alias p='wl-paste'
+  alias rmclip='wl-copy -c'
+fi
+
+# Git
+if [ -x "$(command -v git)" ]; then
+  alias g='git'
+  alias gb='git branch'
+  alias gc='git commit --verbose'
+  alias gl='git pull'
+  alias gp='git push'
+  alias gst='git status'
+  alias grbi='git rebase --interactive'
+  alias grbc='git rebase --continue'
+fi
