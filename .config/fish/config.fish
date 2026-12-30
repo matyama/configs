@@ -159,8 +159,12 @@ end
 if command -v starship > /dev/null
   # starship uses ~/.config/starship.toml by default
   setenv STARSHIP_CONFIG $XDG_CONFIG_HOME/starship/starship.toml
+
   # init starship prompt
   starship init fish | source
+
+  # enable transient prompt
+  enable_transience
 else
   # TODO PS1="%F{#d65d0e}[%n@%m]%f %F{#458588}%5~%f %F{#3c3836}|%f "
 end

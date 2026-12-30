@@ -1,11 +1,7 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 # https://starship.rs/config
 # https://www.nerdfonts.com/cheat-sheet
-
-# TODO: transient prompt (zsh)
-#  - https://github.com/starship/starship/discussions/5950
-#  - https://gist.github.com/abomhold/1fb6a1768c09bd4cb1f06dc939a5f52f
 
 # configure the format of the prompt
 format = """
@@ -47,30 +43,30 @@ disabled = false
 
 # shows the system hostname
 [hostname]
-format = '[$ssh_symbol$hostname]($style) '
+format = "[$ssh_symbol$hostname]($style) "
 
 # shows the path (possibly truncated or shortened) to the current directory
 [directory]
 truncation_length = 8
 truncate_to_repo = false
 fish_style_pwd_dir_length = 1
-#style = "bright-yellow"
-#style = "blue bold"
+# style = "bright-yellow"
+# style = "blue bold"
 style = "green bold"
 format = "[$path]($style) "
 
 # shows the active branch of the repo in current directory
 [git_branch]
 symbol = ""
-#style = "purple"
-format = '[$symbol $branch ]($style)'
+# style = "purple"
+format = "[$symbol $branch ]($style)"
 
 [git_commit]
 style = "purple bold"
 disabled = false
 
 [git_status]
-#style = "dimmed red bold"
+# style = "dimmed red bold"
 conflicted = "=$count"
 stashed = "\\$$count"
 deleted = "✘$count"
@@ -101,13 +97,13 @@ format = "[ $duration]($style) "
 [direnv]
 style = "dimmed blue"
 symbol = " "
-format = '[$symbol$loaded]($style) '
+format = "[$symbol$loaded]($style) "
 disabled = false
 
 [docker_context]
 style = "dimmed blue"
 symbol = " "
-format = '[$symbol$context]($style)'
+format = "[$symbol$context]($style)"
 
 [kubernetes]
 style = "dimmed blue"
@@ -118,18 +114,18 @@ format = '[$symbol$context( \($namespace\))]($style) '
 [haskell]
 style = "dimmed blue"
 symbol = " "
-format = '[$symbol($version )]($style)'
+format = "[$symbol($version )]($style)"
 
 [lua]
 style = "dimmed blue"
 symbol = " "
-format = '[$symbol($version)]($style)'
+format = "[$symbol($version)]($style)"
 disabled = true
 
 [nodejs]
 style = "dimmed blue"
 symbol = " "
-format = '[$symbol($version)]($style)'
+format = "[$symbol($version)]($style)"
 
 [python]
 style = "dimmed blue"
@@ -141,13 +137,13 @@ format = '[$symbol($version )(\($virtualenv\) )]($style)'
 [c]
 style = "dimmed red"
 symbol = " "
-format = '[$symbol($version)]($style)'
+format = "[$symbol($version)]($style)"
 disabled = true
 
 [rust]
 style = "dimmed red"
 symbol = " "
-format = '[$symbol($version)]($style)'
+format = "[$symbol($version)]($style)"
 disabled = true
 
 # ////////////////////////////////////////////////
