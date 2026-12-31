@@ -4,6 +4,36 @@
 
 This repository contains various configuration files and scripts.
 
+## Arch Linux
+
+Setup and updates are managed by the [`justfile`](justfile). List all the
+available recipes by running `just`.
+
+On a fresh system (with a non-root user that can use `sudo`):
+```bash
+sudo pacman -Syu --needed git just
+git clone https://github.com/matyama/configs ~/.local/dev/configs
+cd ~/.local/dev/configs
+just install
+```
+
+There are also optional recipes which are not part of `just install`:
+```bash
+just hardware    # packages specific to an Intel laptop
+just rust-extra  # beta and nightly Rust toolchains
+```
+
+To later upgrade the system and all installed tools, run:
+```bash
+just update
+```
+
+To only link the config files, run the following.
+**WARN**: Note that original files will be overwritten!
+```bash
+just links
+```
+
 ## Ubuntu Installation
 
 ### Partitioning

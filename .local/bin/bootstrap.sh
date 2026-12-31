@@ -30,7 +30,7 @@ export KREW_BIN="${KREW_ROOT}/bin"
 # AWS CLI & Vault
 export AWS_CONFIG_FILE="${XDG_CONFIG_HOME}/aws/config"
 export AWS_CLI_HISTORY_FILE="${XDG_STATE_HOME}/aws/history"
-export AWS_SHARED_CREDENTIALS_FILE="${XDG_DATA_HOME}/aws/credentials}"
+export AWS_SHARED_CREDENTIALS_FILE="${XDG_DATA_HOME}/aws/credentials"
 export AWS_VAULT_FILE_DIR="${XDG_DATA_HOME}/awsvault/keys"
 
 mkdir -p \
@@ -50,7 +50,7 @@ echo ">>> Installing bootstrap tools..."
 # XXX: curl ...although, how else would we get this script
 # Installed packages
 #  - base-devel: autoconf  automake  binutils, gcc, make, grep, gzip, etc.
-sudo pacman -S base-devel git neovim just
+sudo pacman -S --needed base-devel git neovim just
 
 # TODO: move this to make
 # TODO: make a checklist of binaries that should be installed after all of this
@@ -145,6 +145,7 @@ echo ">>> Installing packages..."
 #  - shfmt: Formatter for shell programs
 #    - used by prettybat from bat-extras
 #  - skim: Fuzzy Finder in rust!
+#  - socat: Multipurpose relay (bidirectional data transfer)
 #  - starship: The cross-shell prompt for astronauts
 #  - stylua: A Lua code formatter
 #  - sysstat: System performance tools for Linux
@@ -230,6 +231,7 @@ sudo pacman -S --needed \
   sd \
   shellcheck \
   shfmt \
+  socat \
   starship \
   stylua \
   sysstat \
@@ -261,24 +263,35 @@ rustup +nightly component add miri
 
 echo ">>> Installing AUR packages..."
 
+# PKGBUILDs of Rust packages expect build artifacts under the default ./target
+aur_install() {
+  env -u CARGO_TARGET_DIR paru -S --needed "$@"
+}
+
 # TODO: after installing rust or at least setting up env
 # paru - AUR helper and pacman wrapper
 # sudo pacman -S --needed base-devel
-git clone https://aur.archlinux.org/paru "${XDG_DEV_HOME}/paru"
-makepkg -si --dir "${XDG_DEV_HOME}/paru"
+if ! command -v paru >/dev/null; then
+  if [ -d "${XDG_DEV_HOME}/paru" ]; then
+    git -C "${XDG_DEV_HOME}/paru" pull --ff-only
+  else
+    git clone https://aur.archlinux.org/paru "${XDG_DEV_HOME}/paru"
+  fi
+  env -u CARGO_TARGET_DIR makepkg -si --needed --dir "${XDG_DEV_HOME}/paru"
+fi
 
 # AUR packages distributing pre-built binaries:
 #  - grpcurl: Like cURL, but for gRPC
 #  - hadolint: Dockerfile linter
-paru -S --needed grpcurl-bin hadolint-bin
+aur_install grpcurl-bin hadolint-bin
 
 # AUR packages building from sources:
 #  - tinty: Base16 and base24 color scheme manager
-paru -S --needed tinty-git
+aur_install tinty-git
 #tinty sync
 #tinty apply base16-gruvbox-dark-hard
 
-paru -S --noprovides forgit
+aur_install --noprovides forgit
 
 # TODO: https://wiki.archlinux.org/title/Keybase
 
@@ -293,7 +306,7 @@ echo ">>> Installing GNOME / GTK environment..."
 # Installed packages
 #  - gnome-themes-extra,sassc: needed for Gruvbox-GTK-Theme
 #    (https://github.com/Fausto-Korpsvart/Gruvbox-GTK-Theme)
-sudo pacman -S noto-fonts gnome-themes-extra gnome-tweaks
+sudo pacman -S --needed noto-fonts gnome-themes-extra gnome-tweaks
 sudo pacman -S --needed sassc
 
 # TODO: I'm a simple man, I like GRUB, so switch to it
@@ -301,14 +314,18 @@ echo ">>> Configuring boot loader & kernel parameters.."
 # https://wiki.archlinux.org/title/Kernel_parameters#systemd-boot
 
 # enable editing parameters from the boot menu
-grep -qxF 'editor 1' /boot/loader/loader.conf ||
-  (echo 'editor 1' | sudo tee --append /boot/loader/loader.conf)
+# (note: files under /boot might be readable only by root)
+if sudo grep -qE '^editor\s' /boot/loader/loader.conf; then
+  sudo sed -i -E 's/^editor\s.*$/editor 1/' /boot/loader/loader.conf
+else
+  echo 'editor 1' | sudo tee --append /boot/loader/loader.conf >/dev/null
+fi
 
 # add quiet and splash parameters to enable plymouth splash screen
-sudo sed \
-  -i \
-  '/ rw quiet splash /!s/ rw /&quiet splash /' \
-  /boot/loader/entries/*.conf
+sudo find /boot/loader/entries -name '*.conf' -exec sed -i -E \
+  -e '/^options\s/{/\squiet(\s|$)/!s/\s*$/ quiet/}' \
+  -e '/^options\s/{/\ssplash(\s|$)/!s/\s*$/ splash/}' \
+  {} +
 
 echo ">>> Configuring installed tools..."
 
@@ -316,16 +333,25 @@ echo ">>> Setting up graphical boot splash screen..."
 # https://wiki.archlinux.org/title/Plymouth#mkinitcpio
 
 # add plymouth to the HOOKS array in mkinitcpio.conf
-# https://unix.stackexchange.com/a/523313
-sudo sed \
-  -i \
-  -e '/ plymouth encrypt /!s/ encrypt / plymouth&/' \
-  -e '/ plymouth sd-encrypt /!s/ sd-encrypt / plymouth&/' \
-  /etc/mkinitcpio.conf
+mkinitcpio_conf=/etc/mkinitcpio.conf
+if grep -qE '^HOOKS=.*\bplymouth\b' "${mkinitcpio_conf}"; then
+  echo ">>> The plymouth hook is already set in '${mkinitcpio_conf}'"
+elif grep -qE '^HOOKS=.*\bencrypt\b' "${mkinitcpio_conf}"; then
+  # must be placed before the hook asking for a password
+  sudo sed -i.bak -E \
+    '/^HOOKS=/s/\b(sd-)?encrypt\b/plymouth &/' "${mkinitcpio_conf}"
 
-# re-generate initramfs images based on all existing presets
-# https://wiki.archlinux.org/title/Mkinitcpio#Manual_generation
-sudo mkinitcpio --allpresets
+  # re-generate initramfs images based on all existing presets
+  # https://wiki.archlinux.org/title/Mkinitcpio#Manual_generation
+  if sudo mkinitcpio --allpresets; then
+    sudo rm "${mkinitcpio_conf}.bak"
+  else
+    echo ">>> Failed! Restoring '${mkinitcpio_conf}', fix the issue and retry" >&2
+    sudo mv "${mkinitcpio_conf}.bak" "${mkinitcpio_conf}"
+  fi
+else
+  echo ">>> No encrypt hook in '${mkinitcpio_conf}', add plymouth manually" >&2
+fi
 
 echo ">>> Reloading fonts cache"
 fc-cache -f
@@ -373,9 +399,9 @@ export GHCUP_USE_XDG_DIRS=1
 export STACK_XDG=1
 
 sudo pacman -S --needed --noconfirm base-devel gmp
-paru -S ghcup-hs-bin
+aur_install ghcup-hs-bin
 # enable additional tools (fourmolu, hlint, etc.)
-ghcup config add-release-channel 3rdparty
+ghcup config add-release-channel --force 3rdparty
 
 # Installed tools:
 #  - fourmolu: Haskell source code formatter
@@ -406,37 +432,40 @@ echo ">>> Enabling systemd services..."
 # TODO: https://wiki.archlinux.org/title/Docker#Rootless_Docker_daemon
 sudo systemctl enable --now docker.service containerd.service
 
-@echo ">>> Setting up 'docker' user group with current user '$USER'"
+echo ">>> Setting up 'docker' user group with current user '$USER'"
 sudo groupadd -f docker
-sudo gpasswd -a "${USER:-matyama}" docker
 sudo usermod -aG docker "${USER:-matyama}"
 
 # enable mpd
 mkdir -p "${XDG_CONFIG_HOME}/mpd/playlists" "${XDG_STATE_HOME}/mpd"
-# XXX: sudo
-systemctl --user endable mpd.service
-systemctl --user start --now mpd.service
+systemctl --user enable --now mpd.service
 
 sudo systemctl enable --now sysstat
-
-# disable wpa_supplicant to make networkmanager work with iwd in gnome
-systemctl disable wpa_supplicant
-systemctl stop wpa_supplicant
-
-if ! grep -q "iwd backend" /etc/NetworkManager/NetworkManager.conf; then
-  sudo tee -a /etc/NetworkManager/NetworkManager.conf >>/dev/null <<EOM
-# Register iwd backend
-[device]
-wifi.backend=iwd
-wifi.iwd.autoconnect=yes
-EOM
-fi
-
-# enable networkmanager
-sudo systemctl enable --now NetworkManager.service
 
 echo ">>> Installing k8s, drivers, runtime & tools..."
 sudo pacman -S --needed kubectl minikube krew helm
 
 echo ">>> Installing k8s krew plugins..."
 kubectl krew install ctx
+
+# note: goes last, because switching the backend can drop the connection
+echo ">>> Enabling NetworkManager with iwd backend..."
+nm_changed=no
+if ! sudo grep -rqsE '^\s*wifi\.backend\s*=\s*iwd' /etc/NetworkManager; then
+  sudo mkdir -p /etc/NetworkManager/conf.d
+  sudo tee /etc/NetworkManager/conf.d/wifi_backend.conf >/dev/null <<EOM
+[device]
+wifi.backend=iwd
+wifi.iwd.autoconnect=yes
+EOM
+  nm_changed=yes
+fi
+
+# disable wpa_supplicant to make networkmanager work with iwd in gnome
+sudo systemctl disable --now wpa_supplicant.service
+
+# enable networkmanager
+sudo systemctl enable --now NetworkManager.service
+if [ "${nm_changed}" = yes ]; then
+  sudo systemctl restart NetworkManager.service
+fi
