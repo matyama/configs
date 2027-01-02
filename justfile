@@ -336,6 +336,7 @@ cli-tools:
 #  - aws-vault: Securely store and access AWS credentials
 #    (https://github.com/99designs/aws-vault)
 #  - bash-language-server: language server for Bash
+#  - clang: C language family frontend for LLVM
 #  - cmake: software build system for C/C++
 #  - dockerfile-language-server: language server for Dockerfiles
 #  - go: Core compiler tools for the Go programming language
@@ -355,6 +356,7 @@ cli-tools:
 #    (https://github.com/sysstat/sysstat)
 #  - tombi: TOML linter, formatter, and LSP
 #  - uv: Python package installer & resolver
+#  - wild: A very fast linker for Linux written in Rust
 #  - yaml-language-server: language server for YAML
 #  - yamlfmt: An extensible command line tool or library to format yaml files
 
@@ -366,6 +368,7 @@ dev-tools:
         aws-cli-v2 \
         aws-vault \
         bash-language-server \
+        clang \
         cmake \
         docker \
         docker-compose \
@@ -385,6 +388,7 @@ dev-tools:
         sysstat \
         tombi \
         uv \
+        wild \
         yaml-language-server \
         yamlfmt
 
@@ -1089,7 +1093,6 @@ fix-ssh-perms:
 #  - lldb: High-performance debugger (https://lldb.llvm.org)
 #  - musl: tools for cross-compilation to musl target
 #  - nvm, npm: Node Version Manager and Node.js package manager
-#  - python3.6 to python3.11: use `uv python install` instead
 #  - typescript, typescript-language-server: https://www.typescriptlang.org
 #  - valgrind: memory debugger and profiler
 #
