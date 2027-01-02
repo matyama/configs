@@ -223,6 +223,8 @@ packages: base cli-tools dev-tools network-tools media-tools gui-apps
 #    (https://github.com/AppImage/AppImageKit/wiki/FUSE)
 #  - fwupd: Simple daemon to allow session software to update firmware
 #    (https://wiki.archlinux.org/title/Fwupd)
+#  - git-lfs: Git extension for versioning large files (https://git-lfs.com)
+#    (note: the git config does define its filters)
 #  - man-db: A utility for reading man pages
 #  - openssl: secure sockets layer toolkit (note: includes debian's libssl-dev)
 #  - pacman-contrib: scripts and tools for pacman
@@ -237,6 +239,7 @@ base:
         fuse2 \
         fwupd \
         git \
+        git-lfs \
         just \
         man-db \
         neovim \
@@ -1066,8 +1069,6 @@ fix-ssh-perms:
 #  - clickhouse: https://clickhouse.com/docs/en/integrations/sql-clients/cli
 #  - dos2unix: line endings converter
 #  - entr: Run arbitrary commands when files change (see watchexec)
-#  - git-lfs: Git extension for versioning large files (https://git-lfs.com)
-#    (note: the git config does define its filters)
 #  - kcat: Generic command line non-JVM Apache Kafka producer and consumer
 #  - pandoc: universal document converter
 #  - perl-image-exiftool: read and write meta information in multimedia files
@@ -1102,7 +1103,7 @@ fix-ssh-perms:
 #  - cargo-* subcommands: audit, auditable, bloat, check-external-types, criterion,
 #    deb, deny, depgraph, duplicates, expand, hack, insta, llvm-cov, llvm-lines,
 #    machete, msrv, nextest, outdated, readme, semver-checks, show-asm, sort,
-#    tarpaulin, udeps, vet, workspaces
+#    tarpaulin, udeps, vet
 #
 # Installed only as dependencies of other packages:
 #  - ffmpeg, graphviz, lz4, nodejs, protobuf, sqlite, zstd
