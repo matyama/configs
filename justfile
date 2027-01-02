@@ -396,16 +396,12 @@ dev-tools:
 #  - wget: Network utility to retrieve files from the web
 #  - whois: Intelligent WHOIS client
 #  - xh: Friendly and fast tool for sending HTTP requests
-#
-# XXX: are these really needed?
-#  - blueman ...bluetui exists
 
 # Install network and bluetooth tools
 [group('packages')]
 network-tools:
     @echo ">>> Installing network tools..."
     {{ pacman }} \
-        blueman \
         bluetui \
         bluez \
         bluez-utils \
